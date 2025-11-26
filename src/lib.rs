@@ -134,6 +134,8 @@ impl Plugin for EmbeddedAssetPlugin {
             }
             #[cfg(feature = "default-source")]
             PluginMode::ReplaceDefault => {
+                use bevy_asset::io::AssetSourceBuilder;
+
                 if app.is_plugin_added::<AssetPlugin>() {
                     error!(
                         "plugin EmbeddedAssetPlugin must be added before plugin AssetPlugin when replacing the default asset source"
@@ -141,13 +143,14 @@ impl Plugin for EmbeddedAssetPlugin {
                 }
                 app.register_asset_source(
                     AssetSourceId::Default,
-                    AssetSource::build()
-                        .with_reader(|| Box::new(EmbeddedAssetReader::preloaded()))
+                    AssetSourceBuilder::new(|| Box::new(EmbeddedAssetReader::preloaded()))
                         .with_processed_reader(|| Box::new(EmbeddedAssetReader::preloaded())),
                 );
             }
             #[cfg(feature = "default-source")]
             PluginMode::ReplaceAndFallback { path } => {
+                use bevy_asset::io::AssetSourceBuilder;
+
                 if app.is_plugin_added::<AssetPlugin>() {
                     error!(
                         "plugin EmbeddedAssetPlugin must be added before plugin AssetPlugin when replacing the default asset source"
@@ -156,7 +159,7 @@ impl Plugin for EmbeddedAssetPlugin {
                 let path = path.clone();
                 app.register_asset_source(
                     AssetSourceId::Default,
-                    AssetSource::build().with_reader(move || {
+                    AssetSourceBuilder::new(move || {
                         Box::new(EmbeddedAssetReader::preloaded_with_default(
                             AssetSource::get_default_reader(path.clone()),
                         ))
